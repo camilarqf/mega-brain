@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - tests/SCI.Integration.Tests
   - tests/SCI.Tests.Helpers
@@ -28,8 +28,8 @@ Registrar o que existe de testes automatizados e o que não existe.
 
 ## Informações confirmadas
 - ✅ Projetos de teste com `.csproj`: `SCI.Integration.Tests` (xUnit, Shouldly, `Microsoft.AspNetCore.Mvc.Testing`, coverlet; referencia `SCI.Api`, CQRS, Data, Projections e `SCI.Tests.Helpers`) e `SCI.Tests.Helpers`. Ambos estão na solução.
-- ✅ Total: **11** métodos `[Fact]`/`[Theory]` no repositório em `29989114` (eram 7 em `8e3c8648`).
-  - Integração (`tests/SCI.Integration.Tests`): `FluxoCriarUnidadeTests`, `FluxoAtualizarUnidadeTests`, `FluxoDesabilitarUnidadeTests`, `FluxoAtualizarRevisoesTests` (comandos de unidade) e `ProcessoAdmissibilidadeQueryTests`, `RevisorPipQueryTests` (consultas).
+- ✅ Total: **17** métodos `[Fact]`/`[Theory]` versionados em `266ff56c`, mais 1 em arquivo não versionado (eram 11 contando o não versionado em `29989114` e 7 em `8e3c8648`).
+  - Integração (`tests/SCI.Integration.Tests`): `FluxoCriarUnidadeTests`, `FluxoAtualizarUnidadeTests`, `FluxoDesabilitarUnidadeTests`, `FluxoAtualizarRevisoesTests` (comandos de unidade), `ProcessoAdmissibilidadeQueryTests`, `RevisorPipQueryTests` (consultas) e **`DataSecurity/SecurityIdTests`** (7, desde `266ff56c`: token determinístico para o mesmo id, tokens distintos para ids distintos, mesma chave em instâncias diferentes, serialização JSON, concorrência, adulteração e chave diferente). Os testes de `SecurityId` são unitários de fato (sem banco), embora estejam no projeto de integração.
   - Unitário (`tests/SCI.Application.Tests/UseCases`): `DesvincularDiligenciaMatrizHandlerTests` (1; arquivo ainda não versionado), `CriarDenunciaHandlerTests` (1) e `TratarDemandaHandlerTests` (1 `Theory` com 5 casos), os dois últimos versionados desde `29989114`.
   - API: `tests/SCI.Api.Tests/Controllers/DenunciaControllerTests.cs` (2).
 - ⚠️ `SCI.Application.Tests` e `SCI.Api.Tests` **não têm `.csproj`** e não estão na solução: os testes novos estão versionados, mas não são executáveis como estão (🔶 `TratarDemandaHandlerTests` referencia `SCI.Domain.Tests.Stubs`, que também não tem projeto).
@@ -37,7 +37,7 @@ Registrar o que existe de testes automatizados e o que não existe.
 - ✅ A API expõe `public partial class Program` para os testes de integração (`WebApplicationFactory`).
 
 ## Inferências e limitações
-- 🔶 Cobertura estimada **muito baixa** para a lógica de domínio (regras de admissibilidade, PIP, assinatura e encaminhamento sem teste).
+- 🔶 Cobertura estimada **muito baixa** para a lógica de domínio (regras de admissibilidade, PIP, assinatura e encaminhamento sem teste). As funcionalidades de `266ff56c` — duplicidade de demandas, diligência com vários envolvidos, autenticação interna e `denuncia-recepcionada` — **não têm teste** versionado.
 - ❓ Não verifiquei se os testes de integração precisam de banco/RabbitMQ (`appsettings.Tests.json` não lido) nem se passam.
 - Há ainda testes no `Legacy/` (`APITests`), não analisados.
 

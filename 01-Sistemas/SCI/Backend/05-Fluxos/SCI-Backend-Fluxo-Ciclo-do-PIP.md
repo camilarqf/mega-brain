@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 8e3c8648386d0ee6767df7819faea9cdd44bef9c
-updated: 2026-10-19
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.Domain/GestaoPIP/Entities/PIP.cs
   - src/SCI.Application/UseCases/GestaoPip
@@ -40,7 +40,8 @@ Sequência de estados do PIP, do nascimento à finalização.
 ```
 - ✅ A reprovação de revisão gera o evento `RevisaoPipReprovada` (o efeito sobre o estado do PIP não foi lido).
 - ✅ Reabertura do cadastro volta a `EC` (`ReabrirCadastro`).
-- ✅ Diligências podem ser criadas durante o ciclo ([[01-Sistemas/SCI/Backend/03-Modulos/SCI-Backend-Modulo-PIP|PIP]]).
+- ✅ Diligências podem ser criadas durante o ciclo ([[01-Sistemas/SCI/Backend/03-Modulos/SCI-Backend-Modulo-PIP|PIP]]); desde `266ff56c` cada uma pode ter vários envolvidos, e o cadastro em `EC` não deixa remover envolvidos com diligência.
+- ✅ Sem mudança de estados entre `8e3c8648` e `266ff56c` (verificado pelo diff de `PIP.cs` e dos handlers de transição).
 
 ## Inferências e limitações
 - 🔶 O trecho `concluir análise → revisões` foi montado a partir de `CriarRevisaoPip` e `AnalisePipConcluidaEventHandler` (lidos por nome); validar contra o código na próxima revisão.

@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: completa
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.Domain/GestaoAdmissibilidade/Enums
   - src/SCI.Domain/GestaoPIP/Enums
@@ -33,7 +33,7 @@ A denúncia **não tem mais status próprio**: o estado vem da `AnaliseDenuncia`
 **Histórico**: até `8e3c8648`, `StatusDenunciaEnum` com `AA` Aguardando análise → `AC` Aceita | `RE` Recusada, coluna `ID_STATUS_DENUNCIA` (seed com ids 0–3); renomeado e substituído em `29989114`.
 
 ### Demanda (`StatusDemandaEnum`)
-`AA` Aguardando análise · `EA` Em análise · `CPA` Concluída – Processo Admissibilidade · `CM` Concluída – MPTCE · `CPAM` Concluída – ambos · `CR` Criada (demanda gerada por denúncia, ainda incompleta; passa a `AA` quando os dados obrigatórios são preenchidos). Tratamento (`TipoTratamentoDemanda`): EncaminharProcessoAdmissibilidade, EncaminharMPTCE, EncaminharAmbos, e as variantes "…E Distribuir". `TipoDemandante`: Anonimo, Identificado.
+`AA` Aguardando análise · `EA` Em análise · `CPA` Concluída – Processo Admissibilidade · `CM` Concluída – MPTCE · `CPAM` Concluída – ambos · `CR` Criada (demanda gerada por denúncia, ainda incompleta; passa a `AA` quando os dados obrigatórios são preenchidos) · `CD` Concluída – Duplicidade (7; desde `266ff56c`: `AA` → `CD` ao relacionar como duplicada; `CD` → `AA` ao remover a duplicidade). `TipoRelacionamentoDemandaEnum`: `Unknown` (0), `Duplicidade` (1). Tratamento (`TipoTratamentoDemanda`): EncaminharProcessoAdmissibilidade, EncaminharMPTCE, EncaminharAmbos, e as variantes "…E Distribuir". `TipoDemandante`: Anonimo, Identificado.
 
 ### Processo de Admissibilidade (`StatusProcessoAdmissibilidadeEnum`)
 | Sigla | Estado |

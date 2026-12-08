@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.Api/Controllers
   - src/SCI.Api/Identity/AuthorizationPolicies
@@ -22,13 +22,14 @@ Listar os 33 controllers REST, rotas, verbos e a exigência de autorização (po
 
 ## Evidências
 - Atributos `[Route]`, `[Http*]` e `[Authorize]` em `src/SCI.Api/Controllers/*Controller.cs` (142 atributos HTTP). Payloads e códigos de resposta **não detalhados** (cobertura parcial); pastas `Requests/` e `Responses/` não lidas por completo.
+- **Identificadores (desde `266ff56c`)**: nas rotas de demanda, denúncia, processo de admissibilidade, análises, encaminhamento, PIP, diligência e arquivo, os ids em rota, query string, body e resposta são `SecurityId` — tokens opacos Base64Url, não inteiros. As restrições de rota `{id:int}` foram removidas (`{id}`). Continuam inteiros: assunto, unidade, usuário (`GET /usuario/{id}`), permissão e cadastros de apoio. Ver [[01-Sistemas/SCI/Backend/08-Seguranca/SCI-Backend-Seguranca-e-Autorizacao|Segurança]].
 - Legenda: **A** = só autenticação (`[Authorize]` no controller); **P:nome** = política; **anon** = anônimo.
 
 ## Informações confirmadas
 ### Segurança e suporte
 | Rota | Acesso |
 |---|---|
-| `POST /security/auth` — autentica por CPF + senha, devolve token do SCI | anon |
+| `POST /security/auth` — autentica por CPF + senha, devolve token do SCI e o id do usuário como `SecurityId`; com a flag `Support.UseInternalAuthentication`, aceita a conta interna ([[01-Sistemas/SCI/Backend/05-Fluxos/SCI-Backend-Fluxo-Autenticacao|fluxo]]) | anon |
 | `GET /security/is-auth` | anon |
 | `POST /support/generate-database` — recria o banco ([[01-Sistemas/SCI/Backend/02-Dominio/SCI-Backend-Banco-e-Migrations|Banco]]) | anon + `FeatureGate Support.GenerateDatabase` |
 
@@ -44,6 +45,9 @@ Listar os 33 controllers REST, rotas, verbos e a exigência de autorização (po
 | `POST /demanda`, `PUT /demanda` | P:demanda.Criar / Atualizar |
 | `POST /demanda/tratar` | P:demanda.Tratar |
 | `POST /demanda/{id}/adicionar-anexo`, `DELETE /demanda/{id}/remover-anexo/{anexoId}` | P:demanda.Atualizar |
+| `GET /demanda/{id}/candidatas-relacionamento?identificador=&envolvido=` (desde `266ff56c`) | P:demanda.RelacionarDemanda (ApoioCorrecional) |
+| `POST /demanda/relacionar` — marca como duplicada (`202 Accepted` com o id em `SecurityId`; desde `266ff56c`) | P:demanda.RelacionarDemanda (ApoioCorrecional) |
+| `POST /demanda/remover-duplicidade` (desde `266ff56c`) | P:demanda.RemoverDuplicidadeDemanda (ApoioCorrecional, AutoridadeCorrecional) |
 | `GET /arquivo/download/{nomeArquivo}`, `GET /arquivo/get-por-demanda` | A |
 
 ### Processo de admissibilidade e análise
@@ -80,7 +84,7 @@ Listar os 33 controllers REST, rotas, verbos e a exigência de autorização (po
 | `GET /analise-pip/{id}`, `GET /analise-pip/nota/{id}` | A / P:pip.VisualizarNotaByPip |
 | `PUT /analise-pip`, `POST concluir`, `POST criar-nota`, `PUT atualizar-nota`, `POST concluir-nota` | P:pip.* |
 | `POST /revisao-pip/{concluir,reprovar,atualizar-revisao}` | P:pip.* |
-| `POST /diligencia`, `GET por-pip`, `GET {id}`, `PUT`, `POST {id}/vincular-matriz`, `POST {id}/desvincular-matriz` | **A** |
+| `POST /diligencia`, `GET por-pip`, `GET {id}`, `PUT`, `POST {id}/vincular-matriz`, `POST {id}/desvincular-matriz` (body com `Envolvidos[]` desde `266ff56c`; antes `Envolvido`) | **A** |
 
 ### Organização, identidade e cadastros
 | Rota | Acesso |
@@ -97,6 +101,7 @@ Listar os 33 controllers REST, rotas, verbos e a exigência de autorização (po
 | `GET /status/{demanda,processo-admissibilidade,pip}`; `GET /pessoa/pesquisar`; `GET /servidor/pesquisar`; `POST /documento/validar` | A |
 
 ## Inferências e limitações
+- ❓ O `sci-frontend` precisa tratar os ids como strings opacas desde `266ff56c`; a compatibilidade não foi verificada (ver [[01-Sistemas/SCI/Backend/99-Controle/SCI-Backend-Pendencias|Pendências]]).
 - ✅ `GET /processo-admissibilidade/por-relator` está marcado `[Obsolete]` e só exige autenticação; a política `jad.ListarProcessosPorRelator` está definida, mas nenhum controller a usa.
 - Códigos HTTP: `HandleDomainException`, `HandleInvalidSciOperationException`, `HandleValidationException` e `HandleAuthenticationFailedException` mapeiam exceções (não detalhei os códigos).
 - Swagger exposto na raiz (`RoutePrefix = ""`).

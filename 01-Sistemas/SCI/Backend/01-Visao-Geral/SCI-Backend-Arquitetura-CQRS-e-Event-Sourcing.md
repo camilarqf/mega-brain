@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 tags:
   - mensageria
 sources:
@@ -65,9 +65,10 @@ Descrever camadas, o caminho de comandos e consultas e o ciclo de eventos de dom
 - ✅ `FluentValidation` em requests (ex.: `DownloadRequest`).
 
 ## Inferências e limitações
-- 🔶 Exemplo concreto: `DenunciaAceitaEventHandler` envia `CriarDemandaPorDenunciaCommand` pelo `ICommandBus` dentro do handler de evento (desde `29989114`); falha ali deixa a denúncia aceita sem demanda.
+- 🔶 Exemplo concreto: `DenunciaAceitaEventHandler` envia `CriarDemandaPorDenunciaCommand` pelo `ICommandBus` dentro do handler de evento (desde `29989114`); falha ali deixa a denúncia aceita sem demanda. Desde `266ff56c` o evento de integração `denuncia-aceita` só sai no fim da cadeia (consumidor de `demanda-criada-por-denuncia`).
 - 🔶 Como os eventos são publicados após o `SaveChanges` e fora da mesma transação, falha em um handler pode deixar o estado gravado sem o efeito derivado (ex.: processo não criado). Não há teste nem compensação verificados.
-- `SecurityId` (cifra AES-GCM de identificadores) está registrado em `Program.cs`, mas não encontrei seu uso em requests ou responses de `SCI.Api`/`SCI.Application`.
+- ~~`SecurityId` (cifra AES-GCM de identificadores) está registrado em `Program.cs`, mas não encontrei seu uso em requests ou responses.~~ ✅ Resolvido em 2026-12-08 (`266ff56c`): `SecurityId` é usado nos DTOs da API e das projeções; a conversão para `int` acontece na fronteira (requests → comandos). Ver [[01-Sistemas/SCI/Backend/08-Seguranca/SCI-Backend-Seguranca-e-Autorizacao|Segurança]].
+- 🔶 Por isso `SCI.Infrastructure.Projections` e `SCI.Application` (resposta de autenticação) passaram a depender de `SCI.Infrastructure.Services.DataSecurity`.
 - `RequestResponseLoggingMiddleware` e `ValidationExceptionMiddleware` existem em `SCI.Api/Middlewares`, mas não encontrei registro deles no pipeline.
 - Cobertura parcial: handlers de evento lidos por amostragem.
 

@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 8e3c8648386d0ee6767df7819faea9cdd44bef9c
-updated: 2026-10-19
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.Domain/Organizacional/Entities/DocumentoAssinado.cs
   - src/SCI.Domain/Organizacional/Entities/Assinatura.cs
@@ -40,6 +40,11 @@ Documentar a geração, assinatura, invalidação, validação e armazenamento d
 - ✅ **Validação**: `POST /documento/validar` (autenticado) envia `ValidarDocumentoQueryRequest` ao `IQueryBus`; o conteúdo do request não foi lido.
 - ✅ **Arquivos**: anexos de demanda, diligência, evidência e encaminhamento gravados por `IStorageService` (`FileSystemStorageService`: grava e lê em um diretório configurado); `GET /arquivo/download/{nomeArquivo}`.
 - ✅ Documentos e estados são persistidos em `TB_DOCUMENTO_ASSINADO`, `TB_CONTEUDO_DOCUMENTO_ASSINADO`, `TB_ASSINATURA`, `TB_DOCUMENTO_INVALIDO`.
+
+### Atualizações de 2026-12-08 (`266ff56c`)
+- ✅ **Nota técnica**: o modelo `NotaTecnica.EvidenciaResponse` ganhou `Titulo` (a consulta `get_evidencias.sql` passou a trazê-lo); o template `NotaTecnica.cshtml` foi reestruturado (commits `3c5df00a` "estrutura da nota técnica", `ebc60d6e` "evitar rowspan na matriz JAD", `60e5c18e` título, `870836f7` elemento de informação da matriz).
+- ✅ **Relatório do PIP**: `RelatorioPip.FatoResponse` ganhou `Id`, `RecomendacaoResponse` ganhou `Descricao` e cada diligência traz `Envolvidos` (lista; antes um `Envolvido`). Pelas mensagens de commit (`76513dec`), enquadramento, elemento faltante e conduta foram removidos do relatório; o template `RelatorioPip.cshtml` foi refeito (layout 🔶, não lido linha a linha).
+- ✅ Os detalhamentos de recomendação (seed `06`) tiveram revisão textual; eles aparecem nos documentos.
 
 ## Inferências e limitações
 - 🔶 Como `POST /documento/validar` exige autenticação, uma validação pública por QR Code (sem login) não seria atendida por este endpoint; o destino de `UrlValidacao` não foi identificado.

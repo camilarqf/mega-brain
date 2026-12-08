@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: inferido
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.Domain
 ---
@@ -27,6 +27,9 @@ Termos do código e seu significado **conforme o uso no código**. Expansões de
 |---|---|
 | Denúncia | registro recebido do `PARTICIPA-DF`; pendente até receber uma `AnaliseDenuncia` (aceita ou recusada); ao ser aceita gera uma demanda — `Denuncia` |
 | Demanda | solicitação a tratar (cadastrada à mão ou gerada por denúncia aceita, caso em que nasce `CR` — Criada); pode gerar Processo de Admissibilidade e/ou ser encaminhada ao MPTCE — `TipoTratamentoDemanda` |
+| Duplicidade (demanda) | relação em que uma demanda em `AA` é marcada como duplicada de outra (a original) da mesma unidade e concluída como `CD`; pode ser desfeita com justificativa — `DemandaRelacionamento`, `TipoRelacionamentoDemandaEnum.Duplicidade` |
+| Recepção da denúncia | aviso, por evento `denuncia-recepcionada`, de que a denúncia do `PARTICIPA-DF` foi criada no SCI (id de origem → id de destino) — `DenunciaRecepcionada` |
+| SecurityId | identificador cifrado (token opaco) que substitui o id inteiro na API — `SecurityId`, `AesSecurityIdProtector` |
 | Processo de Admissibilidade | processo que analisa a demanda e produz a nota técnica — `ProcessoAdmissibilidade` |
 | PIP | processo (investigativo preliminar) aberto a partir de um processo de admissibilidade — `TipoProcessoEnum.ProcessoInvestigativoPreliminar`, `PIP` |
 | Nota técnica | documento assinado do processo de admissibilidade — `TipoDocumentoEnum.NotaTecnica` |
@@ -35,7 +38,7 @@ Termos do código e seu significado **conforme o uso no código**. Expansões de
 | Tipificação, Recomendação, Elemento faltante | componentes de cada item da análise |
 | Envolvido, Fato, Evidência, Conduta | estrutura factual do processo |
 | Relatoria / Relator | responsável(is) pelo processo; PIP exige ao menos um relator para designar |
-| Diligência (matriz) | ato investigativo do PIP; pode ser vinculada/desvinculada à "matriz" |
+| Diligência (matriz) | ato investigativo do PIP, com um ou mais envolvidos do PIP; pode ser vinculada/desvinculada à "matriz" |
 | Encaminhamento | envio do processo de admissibilidade a outra unidade |
 | Unidade vinculada | identificador da unidade em outro sistema: SEI, SIGRH, SIGGO ou PARTICIPA_DF |
 | Configuração de processo | define, por unidade e tipo de processo, as revisões (perfis) do fluxo |

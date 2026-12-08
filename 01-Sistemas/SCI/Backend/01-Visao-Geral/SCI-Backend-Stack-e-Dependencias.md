@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - Directory.Packages.props
   - global.json
@@ -36,8 +36,10 @@ Registrar linguagem, framework, bibliotecas e projetos da solução.
 - ✅ **Persistência**: SQL Server; dois `DbContext` (`DefaultDbContext`, `EventStoreDbContext`) mais leitura via Dapper — [[01-Sistemas/SCI/Backend/02-Dominio/SCI-Backend-Banco-e-Migrations|Banco e migrations]].
 - ✅ **Solução** (`SCI.sln`): `SCI.Api`, `SCI.Application`, `SCI.Domain`, `SCI.Infrastructure.{CQRS,Data,Projections,Services}`, `SCI.IntegrationServices`, `SCI.GED`, `SCI.Templates`, `SCI.DefaultHttpClient`, clientes `SCI.ParticipaDF.Client`, `SCI.BCadastro.Client`, `SCI.HtmlToPdf.Client`, `SCI.S3.Client` (novo; pasta na raiz do repositório, copiada no `Dockerfile`); testes `SCI.Integration.Tests` e `SCI.Tests.Helpers`. Detalhe de camadas: [[01-Sistemas/SCI/Backend/01-Visao-Geral/SCI-Backend-Arquitetura-CQRS-e-Event-Sourcing|Arquitetura]].
 - ✅ **Health e métricas**: `GET /health` (SQL Server, RabbitMQ, armazenamento compartilhado, logger) e endpoint de scraping Prometheus.
-- ✅ **Contêiner e deploy**: `.docker/Dockerfile`, `.docker/inject-docker-secrets-entrypoint.sh`, `.jenkins-pipelines/{deployment.params,prod.env,sandbox.env,staging.env}.yml` (conteúdo dos `.env.yml` **não lido**).
-- ✅ **Feature flags** (`FeatureManagement`): `Support.GenerateDatabase` e `Pip.Criar`, ambas `false` em `appsettings.json`.
+- ✅ **Contêiner e deploy**: `.docker/Dockerfile`, `.docker/inject-docker-secrets-entrypoint.sh`, `.jenkins-pipelines/{deployment.params,prod.env,sandbox.env,staging.env,treinamento.env}.yml` (conteúdo dos `.env.yml` **não lido**).
+- ✅ **Ambiente de Treinamento** (desde `266ff56c`): `appsettings.Treinamento.json` e uma região `Treinamento` em `deployment.params.yml` (cluster de produção, 2 réplicas, volume próprio, segredos próprios para banco, RabbitMQ, S3, `SecurityId`, JWT e BCadastro; só nomes registrados).
+- ✅ **Encerramento gracioso** (desde `266ff56c`): `HostOptions.ShutdownTimeout` de 30 s e espera de 2 s em `ApplicationStopping` para drenar o tráfego do proxy reverso.
+- ✅ **Feature flags** (`FeatureManagement`): `Support.GenerateDatabase` e `Pip.Criar`, ambas `false` em `appsettings.json`; `Support.UseInternalAuthentication` (desde `266ff56c`) ligada em Development, Homolog e Treinamento e desligada em Production ([[01-Sistemas/SCI/Backend/08-Seguranca/SCI-Backend-Seguranca-e-Autorizacao|Segurança]]).
 - ✅ **Seções de configuração** (somente nomes de chaves): `ConnectionStrings`, `DefaultDatabaseSettings`, `ReadModelDatabaseSettings`, `JwtSettings`, `HtmlToPdfClientSettings`, `ParticipaDFClientSettings`, `BCadastroClientSettings`, `S3ClientSettings`, `GEDSettings`, `FeatureManagement`, `RabbitMqPubSubSettings`, `DataSecuritySettings`, `LoggerSettings`.
 
 ## Inferências e limitações

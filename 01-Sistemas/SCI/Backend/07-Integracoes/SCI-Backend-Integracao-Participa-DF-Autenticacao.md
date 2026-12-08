@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 8e3c8648386d0ee6767df7819faea9cdd44bef9c
-updated: 2026-10-19
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 consumer: SCI
 provider: PARTICIPA-DF
 tags:
@@ -18,6 +18,7 @@ sources:
   - src/SCI.ParticipaDF.Client/Extensions/ServiceCollectionExtensions.cs
   - src/SCI.ParticipaDF.Client/ParticipaDFClientSettings.cs
   - src/SCI.Application/UseCases/AutenticarUsuario/AutenticarUsuarioHandler.cs
+  - src/SCI.Application/FeatureManagement/SupportFeatures.cs
 ---
 # Integração SCI → PARTICIPA-DF (autenticação)
 
@@ -39,7 +40,8 @@ Voltar: [[01-Sistemas/SCI/Backend/07-Integracoes/SCI-Backend-Integracoes-Externa
 
 ## Falhas e dependências
 - ✅ Qualquer exceção ou resposta de erro vira `AuthenticationFailedException` com a mensagem do provedor.
-- ✅ Indisponibilidade do `PARTICIPA-DF` impede o login (exceto a exceção de bypass descrita em [[01-Sistemas/SCI/Backend/09-Qualidade/SCI-Backend-Debitos-Tecnicos|Débitos técnicos]]).
+- ✅ Indisponibilidade do `PARTICIPA-DF` impede o login, exceto nos ambientes com `Support.UseInternalAuthentication` ligada (Development, Homolog, Treinamento), em que a conta interna é tentada antes do provedor (desde `266ff56c`). A antiga exceção de bypass por lista de CPFs foi removida em `d505c413`. Riscos em [[01-Sistemas/SCI/Backend/09-Qualidade/SCI-Backend-Debitos-Tecnicos|Débitos técnicos]].
+- ✅ O cadastro do usuário no SCI passou a ser checado **depois** da resposta do provedor; a chamada ao `PARTICIPA-DF` ocorre mesmo para CPFs sem cadastro no SCI.
 
 ## Inferências e limitações
 - 🔶 A rota real corresponde, provavelmente, a `security/auth` do `PARTICIPA-DF` (catalogada em [[01-Sistemas/PARTICIPA-DF/Backend/06-API/PARTICIPA-DF-Backend-Catalogo-de-Endpoints|Catálogo de endpoints do PARTICIPA-DF]], anônima). O valor de `AuthenticateEndpoint` não foi lido.

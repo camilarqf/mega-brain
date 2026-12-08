@@ -7,8 +7,8 @@ component: Backend
 repository: sci-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 299891144fc8c08a314738782442772a8a98b913
-updated: 2026-10-23
+analyzed_commit: 266ff56c4f9e304f52e673dc3dd2f0b20f229021
+updated: 2026-12-08
 sources:
   - src/SCI.IntegrationServices/EventConsumers/DenunciaRegistradaConsumer.cs
   - src/SCI.Application/UseCases/GestaoIntegracao
@@ -29,10 +29,11 @@ Descrever, de ponta a ponta, os passos, estados e atores entre o recebimento da 
 ## Informações confirmadas
 | # | Passo | Ator | Efeito |
 |---|---|---|---|
-| 1 | Evento `denuncia-registrada` chega do `PARTICIPA-DF` (com referência ao relatório e aos anexos no S3) | sistema | cria `Denuncia` pendente (sem análise) com os nomes dos anexos, ou publica `denuncia-recusada` se a unidade não está habilitada |
-| 2 | Aceitar/recusar denúncia | ApoioCorrecional | registra `AnaliseDenuncia` (aceita/recusada); publica `denuncia-aceita` / `denuncia-recusada`; o aceite exige unidade com processo de admissibilidade configurado |
-| 2a | Aceite cria a demanda | sistema | `Demanda` em `CR` ligada à denúncia; publica `demanda-criada-por-denuncia`; o consumidor copia os anexos do S3 para a demanda |
+| 1 | Evento `denuncia-registrada` chega do `PARTICIPA-DF` (com referência ao relatório e aos anexos no S3) | sistema | cria `Denuncia` pendente (sem análise) com os nomes dos anexos e publica `denuncia-recepcionada` (origem → destino), ou publica `denuncia-recusada` se a unidade não está habilitada |
+| 2 | Aceitar/recusar denúncia | ApoioCorrecional | registra `AnaliseDenuncia` (aceita/recusada); a recusa publica `denuncia-recusada`; o aceite exige unidade com processo de admissibilidade configurado |
+| 2a | Aceite cria a demanda | sistema | `Demanda` em `CR` ligada à denúncia; publica `demanda-criada-por-denuncia`; o consumidor copia os anexos do S3 para a demanda e **então** publica `denuncia-aceita` com o identificador da demanda |
 | 3 | Completar a demanda (`CR` → `AA`) e tratar (ou cadastrar demanda manual em `AA`) | ApoioCorrecional (criar/completar); AutoridadeCorrecional (tratar) | demanda `CPA`, `CM` ou `CPAM`; só `AA`/`EA` podem ser tratadas |
+| 3a | (alternativa) Marcar a demanda `AA` como duplicada de outra da mesma unidade | ApoioCorrecional (marcar); Apoio ou Autoridade (desfazer) | demanda `CD`, sem processo; desfazer volta a `AA` — [[01-Sistemas/SCI/Backend/03-Modulos/SCI-Backend-Modulo-Denuncia-e-Demanda|Denúncia e Demanda]] |
 | 4 | `DemandaTratada` cria o processo de admissibilidade | sistema | `AD` (sem relator) ou `AC` |
 | 5 | Distribuir ao analista | Gestor / Autoridade | relator definido; `AC` |
 | 6 | Cadastrar fatos, envolvidos e evidências | AnalistaAdmissibilidade | `EC` → concluir cadastro → `AA`; cria a análise |
@@ -45,7 +46,8 @@ Descrever, de ponta a ponta, os passos, estados e atores entre o recebimento da 
 
 ## Inferências e limitações
 - ✅ **Resolvido em 2026-10-23 (`29989114`)**: a passagem de denúncia aceita para demanda existe (passo 2a). Histórico: até `8e3c8648` os passos 2 e 3 estavam desconectados e o usuário não sabia se a funcionalidade estava concluída.
-- 🔶 Se a criação da demanda ou a cópia dos anexos falhar, a denúncia permanece aceita (eventos tratados após o `SaveChanges`).
+- 🔶 Se a criação da demanda ou a cópia dos anexos falhar, a denúncia permanece aceita (eventos tratados após o `SaveChanges`) e, desde `266ff56c`, o `PARTICIPA-DF` também não recebe `denuncia-aceita`.
+- Histórico: até `29989114`, `denuncia-aceita` era publicado no passo 2, antes da criação da demanda, e não existia `denuncia-recepcionada` nem o passo 3a.
 - 🔶 Sequência real de revisões depende da configuração por unidade (seeds não lidos).
 - Falhas: eventos de domínio são tratados após a gravação; um erro no handler (ex.: sem configuração do processo) deixa o estado anterior gravado — [[01-Sistemas/SCI/Backend/01-Visao-Geral/SCI-Backend-Arquitetura-CQRS-e-Event-Sourcing|Arquitetura]].
 

@@ -16,6 +16,7 @@
 | `INGRESS-CGDF` | Ingress da CGDF: roteamento Nginx e proxy TCP do RabbitMQ | `ingress-controller` | validar antes | [[01-Sistemas/INGRESS-CGDF/INGRESS-CGDF-Index\|INGRESS-CGDF-Index]] · [[01-Sistemas/INGRESS-CGDF/Nginx/INGRESS-CGDF-Nginx-Index\|Nginx INGRESS-CGDF]] |
 | `Iza` | Iza — Robô Iza / OUV-IA: triagem de manifestações por aprendizado de máquina | `cgdf-iza` | validar antes | [[01-Sistemas/Iza/Iza-Index\|Iza-Index]] · [[01-Sistemas/Iza/Api/Iza-Api-Index\|Api Iza]] |
 | `Gerenciador-Portal` | Gerenciador do Portal da Transparência: administração do conteúdo do Portal | `gerenciador-portal-backend`, `gerenciador-portal-frontend` | validar antes | [[01-Sistemas/Gerenciador-Portal/Gerenciador-Portal-Index\|Gerenciador-Portal-Index]] · [[01-Sistemas/Gerenciador-Portal/Backend/Gerenciador-Portal-Backend-Index\|Backend Gerenciador-Portal]] · [[01-Sistemas/Gerenciador-Portal/Frontend/Gerenciador-Portal-Frontend-Index\|Frontend Gerenciador-Portal]] |
+| `Conselho-Usuarios` | Conselho de Usuários: fórum de tópicos, enquetes e designação de conselheiros (CGDF) | `conselho-usuarios-frontend`, `conselho-usuarios-backend` | validar antes | [[01-Sistemas/Conselho-Usuarios/Conselho-Usuarios-Index\|Conselho-Usuarios-Index]] · [[01-Sistemas/Conselho-Usuarios/Frontend/Conselho-Usuarios-Frontend-Index\|Frontend Conselho-Usuarios]] · [[01-Sistemas/Conselho-Usuarios/Backend/Conselho-Usuarios-Backend-Index\|Backend Conselho-Usuarios]] |
 
 ## Serviços externos (provedores)
 

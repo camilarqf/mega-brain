@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: pendente
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 ---
 
 # PARTICIPA-DF — Backend (índice)
@@ -22,7 +22,7 @@ Sistema: [[01-Sistemas/PARTICIPA-DF/PARTICIPA-DF-Index|PARTICIPA-DF]] · [[01-Si
 Evidência: `src/OuvDF.sln`, `src/OuvDF.Api/OuvDF.Api.csproj` (ProjectReference), `src/OuvDF.Api/Controllers/`.
 
 ## Mapa
-Lotes 0 a 8 concluídos (análise inicial completa; cobertura parcial). Contexto de negócio: [[01-Sistemas/PARTICIPA-DF/PARTICIPA-DF-Contexto-do-Sistema|Contexto do sistema]].
+Lotes 0 a 8 concluídos (análise inicial completa; cobertura parcial). Atualizado até `ff967e8` (2026-12-08; ver [[01-Sistemas/PARTICIPA-DF/Backend/99-Controle/PARTICIPA-DF-Backend-Registro-de-Analise|Registro-de-Analise]]). Contexto de negócio: [[01-Sistemas/PARTICIPA-DF/PARTICIPA-DF-Contexto-do-Sistema|Contexto do sistema]].
 
 ### 01 — Visão geral
 - [[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Stack-e-Dependencias|Stack-e-Dependencias]] · [[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Arquitetura|Arquitetura]] · [[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Perfis-e-Ambientes|Perfis-e-Ambientes]] · [[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Glossario|Glossario]]
@@ -65,8 +65,9 @@ Lotes 0 a 8 concluídos (análise inicial completa; cobertura parcial). Contexto
 5. 🔴 Relato do cidadão em logs e enviado ao Iza (LGPD).
 6. 🔴 .NET 5 sem suporte.
 7. 🟠 Integração de denúncias com o S3 sem testes e com limpeza do bucket sem tratamento de falha (F1 a F5, 2026-10-23).
+8. 🟠 (2026-12-08) Credencial de webhook do Discord no histórico do git (A1.2); coluna obrigatória de tipo de reclassificação sem script versionado (D3.1); regras novas sem teste (F5).
 
-## Números rápidos (commit `4901ad5`, arquivos `.cs` fora de `bin/obj`; não refeitos na atualização de 2026-10-23)
+## Números rápidos (commit `4901ad5`, arquivos `.cs` fora de `bin/obj`; não refeitos nas atualizações de 2026-10-23 e 2026-12-08)
 | Item | Quantidade |
 |---|---|
 | `ServicoOuvidoria` / `ServicoInformacaoCidadao` / `Shared` / `Api` | 452 / 399 / 357 / 68 |

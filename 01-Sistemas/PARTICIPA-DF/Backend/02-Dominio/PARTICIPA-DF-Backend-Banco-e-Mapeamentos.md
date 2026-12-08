@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 4901ad501a86773f40dcd36fb90470a3ba5c0c96
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-12-08
 sources:
   - src/OuvDF.Api/Startup.cs
   - src/OuvDF.Shared/Infra/Config/Maps
@@ -41,7 +41,7 @@ Mapas FluentNHibernate (Shared 33 arquivos, Ouvidoria 34, SIC 37) e `Startup.Con
 | Módulo | Esquema/prefixo | Exemplos de tabelas |
 |---|---|---|
 | Shared | `dbo` (explícito em algumas) e `TB_*` | `Usuario`, `PessoaFisica`, `dbo.PessoaJuridica`, `Operador` (OperadorSO), `dbo.TB_OPERADOR_SIC`, `TB_OPERADORWS`, `TB_BLOQUEIO_USUARIO`, `TB_MOTIVACAO_BLOQUEIO_USUARIO`, `TB_HISTORICO_SENHA`, `TB_TOKEN_CANCELADO`, `TB_LOG_AUDITORIA`, `TB_POLITICA`, `TB_POLITICA_USUARIO`, `dbo.TB_MODULO`, `dbo.TB_NECESSIDADE_ESPECIAL`, `TB_RESPONSAVEL_PESSOA_JURIDICA`, `TB_ARQUIVO_CONTA_USUARIO`, `TB_ESTRANGEIRO`, `dbo.TB_UNIDADE_OPERADOR_SIC`, `dbo.TB_LISTA_OBITO_PARTICIPA_DF` |
-| Ouvidoria | tabelas **sem prefixo** e algumas `TB_*` | `Manifestacao`, `Tramite`, `Resposta`, `Prazo`, `ProrrogacaoDePrazo`, `Reclassificacao`, `Invalidacao`, `Historico`, `Providencia`, `Complementacao`, `Assunto`, `Classificacao`, `Tema`, `TipoEntrada`, `SituacaoManifestacao`, `RegiaoAdministrativa`, `Formulario`, `Questao`, `TB_LOCAL_FATO`, `TB_METADADOS_MANIFESTACAO`, `TB_SOLICITACAO_AVALIACAO`, `TB_RESULTADO_SOLICITACAO_AVALIACAO`, tabelas de associação (`ClassificacoesToAssuntos`, `ClassificacaoToQuestao`, `SituacaoManifestacaoToQuestao`, `RelLocalizacaoPeriodo`) |
+| Ouvidoria | tabelas **sem prefixo** e algumas `TB_*` | `Manifestacao`, `Tramite`, `Resposta`, `Prazo`, `ProrrogacaoDePrazo`, `Reclassificacao`, `TB_TIPO_RECLASSIFICACAO`, `Invalidacao`, `Historico`, `Providencia`, `Complementacao`, `Assunto`, `Classificacao`, `Tema`, `TipoEntrada`, `SituacaoManifestacao`, `RegiaoAdministrativa`, `Formulario`, `Questao`, `TB_LOCAL_FATO`, `TB_METADADOS_MANIFESTACAO`, `TB_SOLICITACAO_AVALIACAO`, `TB_RESULTADO_SOLICITACAO_AVALIACAO`, tabelas de associação (`ClassificacoesToAssuntos`, `ClassificacaoToQuestao`, `SituacaoManifestacaoToQuestao`, `RelLocalizacaoPeriodo`) |
 | SIC | esquema `AcessoInformacao` com `TB_*` | `TB_PEDIDO`, `TB_RECURSO`, `TB_RECURSO_PRIMEIRA/SEGUNDA/TERCEIRA_INSTANCIA`, `TB_RESPOSTA`, `TB_SITUACAO_PEDIDO`, `TB_PRORROGACAO_PRAZO`, `TB_NOTIFICACAO_OMISSAO_RESPOSTA`, `TB_DECISAO_*`, `TB_EVENTO_PEDIDO`, `TB_FERIADO`, `TB_FORMULARIO`, `TB_QUESTAO`, `TB_PESQUISA_SATISFACAO`, `TB_VISUALIZACAO_PEDIDO`, `TB_TRAMITE`, `TB_VINCULO_PEDIDO_SEI` (fora do esquema) |
 
 ### Padrões de mapeamento
@@ -50,6 +50,7 @@ Mapas FluentNHibernate (Shared 33 arquivos, Ouvidoria 34, SIC 37) e `Startup.Con
 - ✅ **Objetos de valor como componentes**: `Senha` grava `Senha`, `Salt` e `DataAtualizacaoSenha` em colunas da tabela `Usuario`; `Email` grava a coluna `Email`; em `Pedido`, `Texto`, `Prazo` e `PrazoVigente` também são componentes.
 - ✅ **Cascatas**: `Usuario` → `Bloqueios` (`AllDeleteOrphan`), `SenhasAnteriores` e `Telefones` (`SaveUpdate`); `Manifestacao` → `Arquivos`, `Tramites`, `AtributosComplementares`, `Historicos`, `Prazos`, `Reclassificacoes` e outros em cascata; `Pedido` → `Eventos`, `Arquivos`, `Respostas`, `Visualizacoes`, `Recursos`.
 - ✅ Datas: `DataUltimoLogin` mapeada com tipo `datetime`.
+- ✅ (2026-12-08, `3f1d0294`/`2c8d08aa`) `TipoReclassificacaoMap` → `TB_TIPO_RECLASSIFICACAO` (`ID_TIPO_RECLASSIFICACAO` atribuído, `DS_TIPO_RECLASSIFICACAO`, sem *lazy load*); `ReclassificacaoMap` ganhou `References(TipoReclassificacao)` na coluna `ID_TIPO_RECLASSIFICACAO`, **não nula**. Não há script de criação no repositório (🔶 depende de alteração feita no banco fora do código; carga das linhas antigas ❓).
 - ✅ Consultas de bloqueio: o usuário está bloqueado quando existe `BloqueioUsuario` com `DataDesbloqueio` nulo (`ConsultarUsuarioEstaBloqueado`); `ConsultarBloqueioUsuario` devolve o último bloqueio ainda sem `DataDesbloqueio`. O desbloqueio pela entidade `BloqueioUsuario` **preserva** a linha (histórico).
 - ✅ Tabela de óbitos: `UsuarioFalecido` → `dbo.TB_LISTA_OBITO_PARTICIPA_DF`, usada pelo job de bloqueio (alimentação ❓ externa).
 

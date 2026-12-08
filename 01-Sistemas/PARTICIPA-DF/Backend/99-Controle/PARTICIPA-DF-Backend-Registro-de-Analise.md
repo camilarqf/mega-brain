@@ -6,10 +6,10 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-28
-commit_data: 2026-10-22
+updated: 2026-12-08
+commit_data: 2026-12-08
 branch: master
 ---
 
@@ -107,7 +107,17 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 - Corrigido: a inferência anterior de que a recusa mantém o bloqueio (agora ✅ remove). Notas fora do escopo e não reverificadas: Seguranca-e-Autorizacao, Catálogo de endpoints, módulos de Ouvidoria/SIC (o diff não toca controllers).
 - Contagens do Index ("Números rápidos") e dos testes não foram refeitas.
 
+## Atualização de 2026-12-08 (`820666c..ff967e8`)
+- Base: HEAD `ff967e8211b0ef5867f0a965e362697c19272797` (branch `master`, 2026-12-08); 35 arquivos no diff líquido, nenhum em `tests/`. Working tree: `Directory.Build.props` e os dois `.md` de caso (`case-participa-df-*`) continuam não versionados (não analisados).
+- Sem efeito líquido (merge e revert): login gov.br (`release/autentica-gov-br`, revertido em `b79ee6bf`) e "identifica manifestações no SCI" (duas tentativas, revertidas em `30836b41` e `aeac4fd8`; traziam o consumidor de `denuncia-recepcionada`). Não documentados como comportamento.
+- Classificação: **funcional** (tipo de reclassificação, regra assunto × classificação, correção da seccional, atributos opcionais, eventos no trâmite da reclassificação, e-mail duplicado em PF/PJ, formato de data nos PDFs); **contrato/integração** (`DataAbertura` em `denuncia-registrada`, `IdentificadorDemanda` e nova justificativa em `denuncia-aceita`, nova regra de disparo de `denuncia-criada`); **configuração/refatoração** (logging movido para `OuvDF.Shared`, filtros Serilog, código morto removido, URLs de Homolog e S3 de Prod).
+- Notas atualizadas: Reclassificacao-e-Invalidacao, Integracoes-Externas, Workflows-e-Consumidores, Atribuicao-e-Bloqueio-Externo, Modelo-de-Dominio, Enums-e-Estados, Banco-e-Mapeamentos, Usuarios-Operadores-Perfis, Arquitetura, Stack-e-Dependencias, Perfis-e-Ambientes, Glossario, Debitos-Tecnicos (A1.2, B1 resolvido, B8, B9, D3.1, F5), Testes-e-Cobertura, Pendencias, Index; fora do backend: `Mapa-de-Integracoes`. Nenhuma nota nova.
+- Lido: diff completo do código (exceto valores de `appsettings`, comparados só por nome de chave), `ConsultarEmailExistente` (existência), usos de filtros e do sink Discord em `src`, busca em `tests`.
+- Não lido: passos `DefinirTramitePorReclassificacao` e `AdicionarAtributosComplementares`, dados reais de `Reclassificacao.Objeto`, script/carga de `TB_TIPO_RECLASSIFICACAO`, lado SCI do novo contrato.
+- Notas fora do escopo e não reverificadas: Endpoints-Ouvidoria (a resposta do detalhe ganhou `TipoReclassificacao`, registrada só na nota do módulo), Seguranca-e-Autorizacao, notas do SCI.
+
 ## Próximo passo exato
+0. (2026-12-08) Responder as perguntas da seção "atualização de 2026-12-08" em [[01-Sistemas/PARTICIPA-DF/Backend/99-Controle/PARTICIPA-DF-Backend-Pendencias|Pendencias]]; revogar o webhook do Discord (A1.2); conferir com o lado SCI `DataAbertura`, `IdentificadorDemanda` e o destino de `denuncia-recepcionada` (atualizar a nota de eventos do SCI com `atualizar-documentacao` no contexto do SCI).
 0. (2026-10-23) Responder as perguntas da seção "atualização de 2026-10-23" em [[01-Sistemas/PARTICIPA-DF/Backend/99-Controle/PARTICIPA-DF-Backend-Pendencias|Pendencias]], conferir o payload com a documentação do `SCI` e rotacionar os segredos que estiveram versionados.
 1. Revisar com o time as pendências e os débitos 🔴 (A1 a A7, D1) e confirmar o contexto do sistema.
 2. Ler o SDK `CGDF.DotNet.SDK.*` (se acessível) para fechar A2, A5, A9 e A10, e subir a cobertura das notas de segurança.

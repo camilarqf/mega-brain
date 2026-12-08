@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: inferido
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 sources:
   - src/OuvDF.Api/Startup.cs
   - src/OuvDF.Api/appsettings.json
@@ -39,13 +39,13 @@ Nomes de classes, comandos, chaves de configuração e comentários de logs, no 
 | **Prorrogação** | Extensão do prazo de manifestação ou pedido | ✅ situação `Prorrogada`/`Prorrogado`, comandos `Prorrogar*` |
 | **Omissão de resposta** | Pedido sem resposta no prazo; gera notificação | ✅ comandos `RegistrarNotificacaoOmissaoResposta` e `…CGDF` |
 | **Reclamação ao órgão** | Situação em que o pedido está em reclamação ao órgão | 🔶 `SituacaoPedidoEnum.ReclamacaoOrgao` (uso no job de omissão CGDF) |
-| **Reclassificação** | Mudança de classificação de manifestação, parcial ou integral | ✅ workflow `ReclassificarManifestacaoWorkflow` |
+| **Reclassificação** | Mudança de classificação e/ou assunto de manifestação: integral, parcial (só assunto) ou seccional; registrada com o tipo `Integral` ou `Seccional` | ✅ workflow `ReclassificarManifestacaoWorkflow`, `RegistrarReclassificacaoSeccional`, `TipoReclassificacaoEnum` (tipo desde 2026-11) |
 | **Trâmite** | Encaminhamento/movimentação da manifestação entre unidades | 🔶 `TramiteController`, passo `CriarTramite` |
 | **Operador** | Usuário interno que atende (SIC ou SO); tem acesso expirável | ✅ `OperadorSIC`, `OperadorSO`, jobs de desabilitação por 90 dias sem acesso |
 | **Operador do sistema** | Operador técnico usado para ações automáticas | ✅ `SharedSettings.IdOperadorSistema` (usado em `BloquearUsuariosFalecidosJob`) |
 | **Unidade** | Órgão/unidade que recebe e responde manifestações e pedidos | ✅ `UnidadeController`, `Pedido.Unidade` |
 | **CGDF** | Controladoria-Geral do Distrito Federal | 🔶 prefixo do SDK `CGDF.*` e tipos `…CGDF`; usado nos jobs `…-omissao-resposta-cgdf` |
-| **COACI / CQ / OGDF** | Unidades configuradas em `ServicoOuvidoriaSettings.UnidadeServicoOuvidoriaSettings`; COACI aparece na mensagem de denúncia aceita | ✅ nomes de chaves e texto do consumer; siglas ❓ sem expansão |
+| **COACI / CQ / OGDF** | Unidades configuradas em `ServicoOuvidoriaSettings.UnidadeServicoOuvidoriaSettings`; COACI é a origem dos trâmites que disparam `denuncia-criada` (antes de 2026-11 aparecia também na mensagem de denúncia aceita, hoje "aceita no SCI") | ✅ nomes de chaves e texto do consumer; siglas ❓ sem expansão |
 | **Zeladoria** | Tipo de solicitação de zeladoria urbana; há política `IsSolicitacaoZeladoria`, tema `IdTemaZeladoria` e passo `BloquearSolicitacaoZeladoria` | ✅ nomes; regra ❓ lote 4 |
 | **Denúncia** | Manifestação classificada como denúncia, tramitada da COACI à ouvidoria; gera os eventos `denuncia-criada` e `denuncia-registrada` (com arquivos no S3), e os eventos externos aceita/recusada **liberam** o bloqueio externo (os dois) e limpam os arquivos | ✅ consumidores `DenunciaCriada`, `DenunciaAceita` e `DenunciaRecusada` (atualizado em 2026-10-23, `820666c`; antes: "evento externo aceito/recusado que libera ou mantém bloqueio", a parte "mantém" estava incorreta) |
 | **Iza** | Serviço externo usado para classificação, assunto e denúncia | 🔶 `OuvDF.Iza.Client` (`ClassificationRequest`, `SubjectRequest`, `AccusationRequest`); tipo exato ❓ |

@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 4901ad501a86773f40dcd36fb90470a3ba5c0c96
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-12-08
 sources:
   - src/OuvDF.Shared/Domain/Entities
   - src/OuvDF.Shared/Domain/ValueObjects
@@ -75,6 +75,7 @@ classDiagram
     Manifestacao --> "N" Prazo
     Manifestacao --> "N" ProrrogacaoDePrazo
     Manifestacao --> "N" Reclassificacao
+    Reclassificacao --> TipoReclassificacao
     Manifestacao --> "N" Complementacao
     Manifestacao --> "N" Invalidacao
     Manifestacao --> "N" Arquivo
@@ -83,7 +84,7 @@ classDiagram
 - ✅ Campos de `Manifestacao`: `Sequencial`, `Token`, `Protocolo`, `Abertura`, `Vencimento`, `Relato` (`Descritor`), `Identificada`, `VisualizadaNaUnidadeAtual`, `BloqueadaExternamente`, `ManifestacaoVinculadaReferencia`, mais as coleções do diagrama, `AtributosComplementares`, `HistoricoDeVisualizacoes`, `RespostasQuestionario` e `UltimoTramite`.
 - ✅ `Prazo` (entidade da Ouvidoria): `QtdDias`, `Data` (referência + dias), `BloquearCaixaDeEntrada`, `MarcarManifestacaoComoVencida`, `AcaoParaRemoverNotificacao`, `DescricaoDaNotificacao`, `Pendente`. `BaixarPrazo()` zera `Pendente` e `MarcarManifestacaoComoVencida`.
 - ✅ `SituacaoManifestacao` oferece grupos: `EmAtendimento`, `NoPrazo` (Recebida, EmAnálise), `PrazoVencido`, `Resolvida`, `NaoResolvida`, `Avaliada`, `Reavaliada`, `GrupoAvaliadas`.
-- ✅ Demais entidades da Ouvidoria: `Tema`, `Assunto`, `Classificacao`, `TipoEntrada`, `RegiaoAdministrativa`, `MapaInterativo`, `MetadadosManifestacao`, `AnaliseIA`, `SolicitacaoAvaliacao`, `ResultadoSolicitacaoAvaliacao`, `Formulario`/`Questao`/`Alternativa`/`RespostaQuestionario`, `Atributo`/`AtributoComplementar`, `Estatistica`, `FeriadoSic`, `PerfilCidadao`, `NotificacaoDePrazo`, `AcaoTramite`, `AcaoParaRemoverNotificacao`.
+- ✅ Demais entidades da Ouvidoria: `Tema`, `Assunto`, `Classificacao`, `TipoEntrada`, `RegiaoAdministrativa`, `MapaInterativo`, `MetadadosManifestacao`, `AnaliseIA`, `SolicitacaoAvaliacao`, `ResultadoSolicitacaoAvaliacao`, `Formulario`/`Questao`/`Alternativa`/`RespostaQuestionario`, `Atributo`/`AtributoComplementar`, `TipoReclassificacao` (desde 2026-11, `3f1d0294`: `Id`, `Descricao`; ver [[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Modulo-Reclassificacao-e-Invalidacao|Reclassificacao-e-Invalidacao]]), `Estatistica`, `FeriadoSic`, `PerfilCidadao`, `NotificacaoDePrazo`, `AcaoTramite`, `AcaoParaRemoverNotificacao`.
 
 ### SIC: `Pedido` e recursos
 ```mermaid

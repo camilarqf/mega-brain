@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 sources:
   - src/OuvDF.sln
   - src/Directory.Packages.props
@@ -65,7 +65,7 @@ Repositório `participa-df-backend`, commit `4901ad5`; tabelas de projetos e pac
 | Armazenamento S3 | `Minio` | 4.0.7 |
 | HTTP | `RestSharp` | 108.0.1 |
 | Serialização | `Newtonsoft.Json` / `Mvc.NewtonsoftJson` | 13.0.1 / 5.0.6 |
-| Logs | `Serilog.AspNetCore` 4.1.0; sinks File 5.0.0, NewRelic.Logs 1.2.0, Discord 1.2.0, Grafana.Loki 7.0.0 | — |
+| Logs | `Serilog.AspNetCore` 4.1.0; `Serilog.Expressions` 3.4.1 (desde 2026-11, filtros por expressão); sinks File 5.0.0, NewRelic.Logs 1.2.0, Discord 1.2.0, Grafana.Loki 7.0.0 | — |
 | Templates | `Razor.Templating.Core` | 1.5.0 |
 | Outros | `Cronos` 0.7.1, `Winista.MimeDetect` 1.0.1 | — |
 
@@ -74,7 +74,7 @@ Repositório `participa-df-backend`, commit `4901ad5`; tabelas de projetos e pac
 
 ## Inferências e limitações
 - 🔶 `Cronos` é referenciado em `OuvDF.Shared.csproj`, mas nenhum `.cs` o usa; não há agendador dentro do código (ver [[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Jobs-Agendados|Jobs-Agendados]]).
-- 🔶 `Serilog.Sinks.NewRelic.Logs`, `.Discord` e `.File` estão em `OuvDF.Api.csproj`; `Program.cs` usa Console e Grafana Loki. Se NewRelic/Discord/File são ativados por `ReadFrom.Configuration`, é ❓ (não verificado nos valores).
+- ✅ (2026-12-08, `ff967e8`) `Serilog.Sinks.NewRelic.Logs`, `.Discord` e `.File` continuam em `OuvDF.Api.csproj`, mas nenhum `.cs` os usa e a seção `Serilog` dos `appsettings` não tem `WriteTo`: são dependências sem uso visível. Texto anterior (`820666c`): "🔶 Se NewRelic/Discord/File são ativados por `ReadFrom.Configuration`, é ❓ (não verificado nos valores)."
 - ❓ O SDK `CGDF.DotNet.SDK.*` é um pacote interno; o comportamento interno (autenticação, pipeline de comandos) não foi lido.
 - ❓ Sem fonte nuget privada documentada além de `src/nuget_sources.config` (não lido).
 - Os projetos `OuvDF.BCadastro.Client` e `OuvDF.GovBr.Client` não têm código (ver [[01-Sistemas/PARTICIPA-DF/PARTICIPA-DF-Repositorios|Repositórios]]).

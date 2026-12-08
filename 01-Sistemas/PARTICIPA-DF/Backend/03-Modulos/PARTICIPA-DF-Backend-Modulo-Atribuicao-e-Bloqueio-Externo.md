@@ -7,9 +7,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 tags:
   - dados-pessoais
 sources:
@@ -29,7 +29,7 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 Documentar três mecanismos de apoio: atribuição da manifestação a um operador, bloqueio externo disparado por outro sistema (denúncia) e a transferência de manifestações para uma conta institucional (LGPD).
 
 ## Evidências
-Handlers de `AtribuirParaOperador`, `AplicarBloqueioExterno`, `RemoverBloqueioExterno`, `MoverManifestacoesParaContaLGPD` (leitura parcial) e `DenunciaAceitaConsumer`; commit `4901ad5`. Atualizado em 2026-10-23 (`820666c`): consumidores de denúncia relidos em `OuvDF.IntegrationServices/Consumers`.
+Handlers de `AtribuirParaOperador`, `AplicarBloqueioExterno`, `RemoverBloqueioExterno`, `MoverManifestacoesParaContaLGPD` (leitura parcial) e `DenunciaAceitaConsumer`; commit `4901ad5`. Atualizado em 2026-10-23 (`820666c`): consumidores de denúncia relidos em `OuvDF.IntegrationServices/Consumers`. Atualizado em 2026-12-08 (`ff967e8`): só mudou a justificativa do aceite; a busca por chamadores de `AplicarBloqueioExterno` continua sem resultado.
 
 ## Informações confirmadas
 
@@ -40,7 +40,7 @@ Handlers de `AtribuirParaOperador`, `AplicarBloqueioExterno`, `RemoverBloqueioEx
 ### Bloqueio externo
 - ✅ `Manifestacao.BloqueadaExternamente` (bool) é ligado por `AplicarBloqueioExterno` e desligado por `RemoverBloqueioExterno`.
 - ✅ Aplicar: cria uma `Providencia` automática com o texto "A manifestação está sob avaliação do sistema correcional", em nome do **operador de sistema** (`SharedSettings.IdOperadorSistema`) na unidade atual, e liga o bloqueio.
-- ✅ Remover: cria `Providencia` com a justificativa recebida (ex.: "Denúncia aceita pela COACI (identificador processual)") e desliga o bloqueio.
+- ✅ Remover: cria `Providencia` com a justificativa recebida (ex.: "Denúncia aceita no SCI (identificador da demanda)", desde `8ea9bad8`; antes "Denúncia aceita pela COACI (identificador processual)") e desliga o bloqueio.
 - ✅ Efeito: com o bloqueio ligado, nenhuma das ações de operador de resposta, tramitação, complementação, anexo e reclassificação é permitida ([[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Modulo-Manifestacao|Manifestacao]]).
 - ✅ Gatilho conhecido: os consumidores `DenunciaAceitaConsumer` (fila `denuncia-aceita`) e `DenunciaRecusadaConsumer` (`denuncia-recusada`, com o `MotivoRecusa` como justificativa) enviam `RemoverBloqueioExterno` e, em seguida, apagam os objetos da denúncia no bucket S3 (ver [[01-Sistemas/PARTICIPA-DF/Backend/07-Integracoes/PARTICIPA-DF-Backend-Integracoes-Externas|Integrações externas]]). **Nada neste repositório dispara `AplicarBloqueioExterno`** (verificado em 2026-10-23, `820666c`, por busca em todo o código, configuração e testes: só aparecem a definição do comando e o handler; não há controller, consumidor, workflow nem job que o envie). Sem outra origem, o envio da denúncia ao SCI **não bloqueia** a manifestação neste código; quem liga `BloqueadaExternamente` é ❓ (outro sistema por acesso direto ao banco, rota fora do repositório ou funcionalidade incompleta). Histórico (commit `4901ad5`): "Quem dispara `AplicarBloqueioExterno` não foi identificado no código lido (🔶 pode ser outro comando, endpoint ou o fluxo do `IAController`/`ServicosExternosController`)."
 

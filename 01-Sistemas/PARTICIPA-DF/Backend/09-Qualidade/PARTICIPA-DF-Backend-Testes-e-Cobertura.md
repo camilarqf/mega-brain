@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 sources:
   - tests/OuvDF.UnitTests
   - tests/OuvDF.IntegrationTests
@@ -63,6 +63,7 @@ Comparei as pastas de `Domain/Commands` com os nomes dos arquivos de teste (um c
 - ✅ Há `coverlet.collector` nos projetos de teste, mas nenhum relatório ou limite de cobertura no repositório.
 
 - ✅ (2026-10-23, `820666c`) O diff `4901ad5..820666c` **não toca `tests/`** e uma busca por `S3Client`, `ExportarDadosDenuncia`, `DenunciaCriada`, `DenunciaAceita`, `DenunciaRecusada` e `ManifestacaoTramitadaEventHandler` em `tests` não retorna nada: o código novo (cliente S3, exportação da denúncia, consumidores e a regra da COACI) está **sem teste**. Contagens de `[Fact]`/`[Theory]` acima não foram refeitas.
+- ✅ (2026-12-08, `ff967e8`) O diff `820666c..ff967e8` também **não toca `tests/`**; busca por `Reclassificacao(`, `RegistrarReclassificacaoSeccional`, `ManifestacaoTramitadaEventHandler`, `AtualizarPessoaFisica` e `AtributoComplementar(` em `tests` não retorna nada: o tipo de reclassificação, a regra assunto × classificação, a correção da seccional, a nova regra de disparo de `denuncia-criada` e o bloqueio de e-mail duplicado estão **sem teste**.
 
 ## Inferências e limitações
 - 🔶 Sem banco isolado: os testes de integração gravam no banco apontado por `DefaultConnection` (não há *rollback* ou uso de `TransactionScope` nos testes que busquei); a limpeza dos dados é ❓.

@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 consumer: PARTICIPA-DF
 tags:
   - armazenamento-objetos
@@ -35,6 +35,8 @@ sources:
   - src/OuvDF.Shared/Api/HealthChecks
   - src/Dockerfile
   - .jenkins-pipelines/deployment.params.yml
+  - src/OuvDF.ServicoOuvidoria/Domain/EventHandlers/ManifestacaoTramitadaEventHandler.cs
+  - src/OuvDF.Shared/Infra/Services/Logging/Extensions/SerilogExtensions.cs
 ---
 
 # Integrações externas
@@ -100,15 +102,17 @@ Provedor: [[01-Sistemas/PeoplesCheck/Servico/06-API/PeoplesCheck-Servico-Catalog
 - ✅ O contrato (`HtmlString`) é o mesmo do SICI e do SCI; o usuário informou em 2026-10-19 que é o mesmo serviço (ID único `Servico-HtmlToPdf`; ver [[Mapa-de-Integracoes|Mapa]]).
 
 ### 6. Mensageria (RabbitMQ)
-*Atualizado em 2026-10-23 (commit `820666c`). A versão anterior está em "Histórico" abaixo.*
+*Atualizado em 2026-10-23 (commit `820666c`) e em 2026-12-08 (commit `ff967e8`). As versões anteriores estão em "Histórico" abaixo.*
 
 | Canal | Papel do Participa-DF | Evento | Tratamento |
 |---|---|---|---|
-| `denuncia-criada` | **publica e consome** | `DenunciaCriada` (só `DenunciaId`) | publicado por `ManifestacaoTramitadaEventHandler` quando uma **denúncia** sai da COACI para uma unidade de ouvidoria; consumido por `DenunciaCriadaConsumer` na própria API, que envia `ExportarDadosDenuncia` |
-| `denuncia-registrada` | **publica** | `DenunciaRegistrada` (`DenunciaId`, unidades de origem e destino, protocolo, `Identificada`, `ArquivoReferencia`, `Anexos[]`) | publicado por `DenunciaCriadaConsumer` depois de os arquivos estarem no bucket (`produtor: participa-df`); se a manifestação não existe, o consumidor registra erro e não publica |
-| `denuncia-aceita` | **consome** | `DenunciaAceita` | `RemoverBloqueioExterno` com justificativa "Denúncia aceita pela COACI (…)" e remoção dos objetos do prefixo `{DenunciaId}/` |
+| `denuncia-criada` | **publica e consome** | `DenunciaCriada` (só `DenunciaId`) | publicado por `ManifestacaoTramitadaEventHandler` quando uma manifestação sai da COACI para **qualquer unidade existente** (desde `9360077b`; também no trâmite criado pela reclassificação, desde `7a76a698`); consumido por `DenunciaCriadaConsumer` na própria API, que envia `ExportarDadosDenuncia` |
+| `denuncia-registrada` | **publica** | `DenunciaRegistrada` (`DenunciaId`, `DataAbertura` (`DateTimeOffset`, abertura da manifestação; desde `8c005291`), unidades de origem e destino, protocolo, `Identificada`, `ArquivoReferencia`, `Anexos[]`) | publicado por `DenunciaCriadaConsumer` depois de os arquivos estarem no bucket (`produtor: participa-df`); se a manifestação não existe, o consumidor registra erro e não publica |
+| `denuncia-aceita` | **consome** | `DenunciaAceita` (`DenunciaId`, `Usuario`, `IdentificadorProcessual`, `IdentificadorDemanda`) | `RemoverBloqueioExterno` com justificativa "Denúncia aceita no SCI ({IdentificadorDemanda})" (desde `8ea9bad8`) e remoção dos objetos do prefixo `{DenunciaId}/` |
 | `denuncia-recusada` | **consome** | `DenunciaRecusada` | `RemoverBloqueioExterno` com o `MotivoRecusa` e remoção dos objetos do prefixo `{DenunciaId}/` |
-- ✅ Regra de disparo: `JaTramitouDaCoaciParaOuvidoria` conta os trâmites da manifestação com **o mesmo destino** e origem do tipo COACI; mais de 1 impede novo evento (o filtro por destino foi acrescentado no commit `7cd80da`).
+- ✅ Regra de disparo (2026-12-08, `ff967e8`): `SaiuDaCoaci` exige origem igual a `UnidadeServicoOuvidoriaSettings.CoaciId` e destino existente (não importa mais o tipo da unidade). `JaTramitouDaCoaci` conta os trâmites da manifestação com **o mesmo destino** e origem igual ao id da COACI; se a manifestação foi reclassificada **para** Denúncia a partir de outra classificação (lida do JSON `Objeto.ClassificacaoOriginal` da reclassificação mais recente), só contam os trâmites a partir dessa data; mais de 1 impede novo evento (`7d53a69e`). Efeito: uma denúncia reclassificada pode ser reenviada ao SCI mesmo que já tenha ido ao mesmo órgão com outra classificação. A regra anterior está em "Histórico".
+- ✅ `denuncia-recepcionada` (publicado pelo SCI desde `266ff56c`) **não tem consumidor** no HEAD `ff967e8`: o `DenunciaRecepcionadaConsumer` e o relacionamento de manifestações com o SCI entraram em `da906a53` e `649dbf53` e foram **revertidos** (`30836b41`, `aeac4fd8`).
+- ❓ Se o SCI já lê `DataAbertura` e `IdentificadorDemanda` (o cofre do SCI não registra `DataAbertura` no payload de `DenunciaRegistrada`).
 - ✅ Configuração do consumo: `RabbitMqPubSubSettings.ConsumerSettings` (`MaxProcessingAttempts`, `PrefetchCount`); health check `RabbitMQ` (estado *Degraded*).
 - ✅ Os contratos (`DenunciaCriada`, `DenunciaRegistrada`, `DenunciaAceita`, `DenunciaRecusada`) ficam em `OuvDF.ServicoOuvidoria/Domain/Contracts`; os três consumidores, em `OuvDF.IntegrationServices/Consumers`, registrados em `Startup.ConfigurePubSub`.
 - 🔶 Contraparte (SCI): ver [[01-Sistemas/SCI/Backend/07-Integracoes/SCI-Backend-Integracao-Participa-DF-Eventos|SCI → eventos do Participa-DF]]; o payload esperado pelo SCI não foi conferido contra o contrato atual (o histórico do git tem um revert do ajuste de payload de arquivos, `2be9deb`).
@@ -122,8 +126,9 @@ Provedor: [[01-Sistemas/PeoplesCheck/Servico/06-API/PeoplesCheck-Servico-Catalog
 - ✅ `v1/manifestacao` (registrar, consultar por id, por manifestante) e `v1/usuario/pessoa-fisica` (consultar por CPF, gravar cidadão) exigem o papel `OperadorWS`. O `OperadorWS` é um usuário de sistema com perfil, unidade e validade de 1 ano.
 
 ### 9. Observabilidade
-- ✅ Logs: Serilog com Console e `Grafana-Loki` (rótulos `appName` e `environment`).
-- ✅ New Relic: agente .NET instalado e ativado por variáveis do profiler no `Dockerfile`; pacotes de sinks New Relic, Discord e File referenciados em `OuvDF.Api.csproj` (🔶 uso por configuração não verificado).
+- ✅ Logs: Serilog com Console e `Grafana-Loki` (rótulos `appName` e `environment`). Desde 2026-11 (`76698a85`) a configuração está em `OuvDF.Shared/Infra/Services/Logging/Extensions/SerilogExtensions.cs` (`ConfigureSerilogGrafanaWrapper`, chamado em `Program.cs`): envio em lotes de 10 a cada 5 s, filtro de rótulos `Include` e `SelfLog` no `stderr`.
+- ✅ Filtros em `appsettings.json` (`Serilog.Using` = `Serilog.Expressions`): descarta logs Verbose/Debug/Information de `RequestPath = '/healthcheck'` (`1396cd99`); `Microsoft.AspNetCore.Authentication` no nível Warning, o que silencia as falhas de validação de token JWT (`41fde342`); nível padrão Information.
+- ✅ New Relic: agente .NET instalado e ativado por variáveis do profiler no `Dockerfile`; pacotes de sinks New Relic, Discord e File referenciados em `OuvDF.Api.csproj`. Em `ff967e8` nenhum `.cs` usa o sink Discord (a classe `SerilogConfiguration`, que o configurava com credencial no código, foi removida; ver débito A1.2) e a seção `Serilog` não tem `WriteTo`.
 
 ### 10. Armazenamento de objetos (S3 / MinIO)
 - ✅ `OuvDF.S3.Client` (`IS3Client`/`S3Client`, `AddS3Client` em `Startup`): cliente `Minio` sobre `HttpClient` nomeado com resiliência (retry e circuit breaker de `ResilienceSettings`) e `HttpLoggingHandler`. Operações: `UploadAsync`, `ExistsAsync` (considera existente só se o tamanho for > 0), `DeleteAsync`, `DeleteByPrefixAsync` (lista recursivamente e remove um a um), `GetObjectKey` e `GetReference` (`bucket/chave`).
@@ -166,6 +171,11 @@ Provedor: [[01-Sistemas/PeoplesCheck/Servico/06-API/PeoplesCheck-Servico-Catalog
 - Atualização 2026-10-23: confirmar o provedor do S3, a política de expiração do bucket e o payload que o SCI espera; ler o SDK de PubSub.
 
 ## Histórico
+### 2026-12-08: regra de disparo de `denuncia-criada` e contratos (estado do commit `820666c`)
+- Regra anterior: `SaiuDaCoaciParaOuvidoria` só disparava se o destino fosse do tipo `UnidadeDeOuvidoria`; `JaTramitouDaCoaciParaOuvidoria` contava trâmites com mesmo destino e origem do **tipo** COACI, sem considerar reclassificação.
+- `DenunciaRegistrada` não tinha `DataAbertura`; `DenunciaAceita` não tinha `IdentificadorDemanda` e a justificativa era "Denúncia aceita pela COACI ({IdentificadorProcessual})".
+- Logs configurados direto em `Program.cs` (mesmos sinks Console e Loki, sem lotes nem filtros).
+
 ### 2026-10-23: substituído o quadro de mensageria do commit `4901ad5`
 - Regra anterior (commit `4901ad5`): `denuncia-registrada` era publicado **direto** por `ManifestacaoTramitadaEventHandler` (sem arquivos; campos `DenunciaId`, unidades, protocolo, `Identificada`), só na primeira tramitação COACI→ouvidoria; `denuncia-aceita`/`denuncia-recusada` apenas executavam `RemoverBloqueioExterno`; o contrato ficava em `OuvDF.IntegrationServices`. Não havia armazenamento de objetos.
 - Pendência resolvida em 2026-10-23 (`820666c`): `DenunciaRecusadaConsumer` foi lido (faz `RemoverBloqueioExterno` com o motivo e limpa o bucket).

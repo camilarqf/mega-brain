@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 sources:
   - src/OuvDF.Api/Program.cs
   - src/OuvDF.Api/Startup.cs
@@ -18,6 +18,8 @@ sources:
   - src/OuvDF.Shared/JobManager
   - src/OuvDF.IntegrationServices/Consumers
   - src/OuvDF.S3.Client
+  - src/OuvDF.Shared/Infra/Services/Logging/Extensions/SerilogExtensions.cs
+  - src/OuvDF.Templates/Views
 ---
 
 # Arquitetura do backend
@@ -78,10 +80,11 @@ flowchart TD
 | `LogAudit` | grava `GravarLogAuditoria` com payload, operação, rota e usuário | atributo em ações (ex.: `PedidoController`, `FeriadoController`) ✅ |
 | `ValidateTokenFilter` | recusa (`401`) token presente em `TokenCancelado` | sem uso em `OuvDF.Api` fora de `Filters/` (🔶) |
 | `ExceptionHandlingFilter` | loga com código de rastreio e mascara campos sensíveis (senhas, relato) | sem uso em `OuvDF.Api` fora de `Filters/` (🔶) |
-| `ExceptionHandlingMiddleware` | `500` com código de rastreio | não aparece no pipeline de `Configure` (🔶); o que está ligado é `UseGlobalExceptionHandler` |
+| ~~`ExceptionHandlingMiddleware`~~ | `500` com código de rastreio | ✅ **removido** em 2026-11 (`76698a85`); não estava no pipeline. O tratamento ativo é `UseGlobalExceptionHandler` (`Middlewares/ExceptionHandlerExtensions.cs`) |
 
 ### Recursos transversais
-- ✅ Logs: Serilog com Console e Grafana Loki (`Program.cs`); rótulos `appName` e `environment` vêm de `LoggerSettings`.
+- ✅ Logs: Serilog com Console e Grafana Loki; rótulos `appName` e `environment` vêm de `LoggerSettings`. Desde 2026-11 (`76698a85`) a configuração fica em `OuvDF.Shared` (`ConfigureSerilogGrafanaWrapper`, chamado por `Program.cs`), com filtros na seção `Serilog` do `appsettings.json` (detalhes em [[01-Sistemas/PARTICIPA-DF/Backend/07-Integracoes/PARTICIPA-DF-Backend-Integracoes-Externas|Integrações externas]]). Também foram removidas as classes sem uso `Config/Logging/SerilogConfiguration` e `SerilogExtensions` da Api.
+- ✅ Templates de PDF (`OuvDF.Templates/Views`): desde `02ac29a4` horários em 24h (`HH:mm:ss`) nos PDFs de manifestação e pedido; `6b51ba4c` formatou a data de abertura e os valores de atributos de data/data-hora.
 - ✅ Health checks: SQL Server, `LocalStorage` (Degraded), `SharedStorage` (Unhealthy), `MailService` (Degraded), `RabbitMQ` (Degraded).
 - ✅ Tempo da aplicação: `IApplicationDateTime` singleton, configurável por `ApplicationDateTime`; `Startup` registra aviso se difere de `DateTime.Now`.
 - ✅ Eventos de integração: `ConfigurePubSub` com consumidores de fila.
@@ -98,4 +101,4 @@ flowchart TD
 
 ## Pendências e próximo passo
 - Lote 2: segurança (JWT, `[Authorize]`, perfis) e usuários.
-- Confirmar quais filtros/middlewares de erro estão realmente ativos (buscar usos fora de `OuvDF.Api`).
+- Confirmar quais filtros de erro estão realmente ativos (buscar usos fora de `OuvDF.Api`). ✅ Parcialmente resolvido em 2026-12-08: `ExceptionHandlingMiddleware` foi removido; restam `ValidateTokenFilter` e `ExceptionHandlingFilter` (busca em `src` no `ff967e8` não acha uso fora da própria classe).

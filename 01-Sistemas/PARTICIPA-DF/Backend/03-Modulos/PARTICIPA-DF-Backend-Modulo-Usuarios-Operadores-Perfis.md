@@ -7,9 +7,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 4901ad501a86773f40dcd36fb90470a3ba5c0c96
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-12-08
 sources:
   - src/OuvDF.Api/Controllers/Shared/UsuarioController.cs
   - src/OuvDF.Api/Controllers/Shared/v2/UsuarioController.cs
@@ -30,6 +30,8 @@ sources:
   - src/OuvDF.Shared/Domain/Entities/Funcionalidade.cs
   - src/OuvDF.Shared/Domain/Enums/ModuloEnum.cs
   - src/OuvDF.Shared/Domain/Enums/TipoOperadorEnum.cs
+  - src/OuvDF.Shared/Domain/Commands/AtualizarPessoaFisica/AtualizarPessoaFisicaHandler.cs
+  - src/OuvDF.Shared/Domain/Commands/AtualizarPessoaJuridica/AtualizarPessoaJuridicaHandler.cs
 ---
 
 # Usuários, operadores e perfis
@@ -96,6 +98,7 @@ Autenticação e senha: `AutenticarUsuario`, `AlterarSenha`, `RecuperarSenha`, `
 - ✅ `OperadorSO.Atualizar` reinicia a lista de unidades (`Unidades = new List<Unidade>()`); 🔶 as unidades extras precisam ser reinseridas depois.
 - ✅ `OperadorSIC.Atualizar` substitui `Unidades` pela lista recebida.
 - ✅ Operadores ativos recebem exigência de senha complexa; os demais usuários, simples.
+- ✅ (2026-12-08, `b6db6a38`) `AtualizarPessoaFisica` e `AtualizarPessoaJuridica`: se o e-mail informado for diferente do atual, consultam `ConsultarEmailExistente` (excluindo o próprio `Id`) e recusam com "O E-mail informado já encontra-se cadastrado". Vale para o próprio cidadão e para a atualização por operador.
 - ✅ Operador inativo após 90 dias sem login ([[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Jobs-Agendados|Jobs-Agendados]]).
 
 ## Inferências e limitações

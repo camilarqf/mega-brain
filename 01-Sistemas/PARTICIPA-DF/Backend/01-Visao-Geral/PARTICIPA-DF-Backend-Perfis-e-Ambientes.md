@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 sources:
   - src/OuvDF.Api/appsettings.json
   - src/OuvDF.Api/appsettings.Development.json
@@ -22,6 +22,7 @@ sources:
   - .jenkins-pipelines/sandbox.env.yml
   - .jenkins-pipelines/staging.env.yml
   - .jenkins-pipelines/prod.env.yml
+  - src/OuvDF.Shared/Infra/Services/Logging/Extensions/SerilogExtensions.cs
 ---
 
 # Perfis e ambientes
@@ -40,7 +41,7 @@ Arquivos em `sources`. Foram lidos os **nomes** das chaves dos `appsettings*.jso
 - ✅ `Program.GetConfigurationBuilder()`: `appsettings.json` (obrigatório) + `appsettings.{ASPNETCORE_ENVIRONMENT ou "Production"}.json` (opcional) + **variáveis de ambiente** (que sobrescrevem os arquivos).
 - ✅ Existem os arquivos `appsettings.json`, `.Development`, `.Homolog` e `.Prod`. O csproj ainda referencia `appsettings.Local.json` (não existe no repositório).
 - ✅ `InitializeApplicationConfig` traduz chaves para um `IApplicationConfig` (`database-connection-string`, `smtp-*`, `template-directory`, `url-front-end`, `application-date-time`, `url-to-processo-sei`, etc.).
-- ✅ Se a seção `LoggerSettings` não existir, a aplicação não sobe (`Program.cs` lança exceção).
+- ✅ Se a seção `LoggerSettings` não existir, a aplicação não sobe (exceção lançada em `ConfigureSerilogGrafanaWrapper`, `OuvDF.Shared`, desde 2026-11; antes em `Program.cs`).
 
 ### Grupos de chaves (nomes)
 | Grupo | Chaves (resumo) |
@@ -48,7 +49,7 @@ Arquivos em `sources`. Foram lidos os **nomes** das chaves dos `appsettings*.jso
 | Geral | `AllowedHosts`, `CorsOrigins`, `ApplicationDateTime`, `UrlFrontEnd`, `FrontEndURLs.{Principal, RedefinirSenha, SistemaOuvDF, SistemaSicDF, Login}` |
 | Segurança | `SecuritySecret`, `Jwt.{Secret, ExpirationDays}` (valores omitidos; desde `820666c` `Jwt.Secret` e `SecuritySecret` não estão mais nos `appsettings` versionados e vêm de secret) |
 | Arquivos | `DiretorioArquivos{Raiz, Manifestacao, Pedido, Exportacao, Template}`, `LimiteVolumeArquivo{Manifestacao, PedidoInformacao}` |
-| Logs | `Logging.LogLevel.*`, `LoggerSettings.{Uri, AppName, Environment, HealthCheckEndpoint}` |
+| Logs | `Logging.LogLevel.*`, `LoggerSettings.{Uri, AppName, Environment, HealthCheckEndpoint}`, `Serilog.{Using, MinimumLevel.Default, MinimumLevel.Override.Microsoft.AspNetCore.Authentication, Filter[].Name, Filter[].Args.expression}` (só em `appsettings.json`, desde 2026-11) |
 | Mensageria | `RabbitMqPubSubSettings.{ConnectionStringName, ClientProvidedName, ExchangeName, ConsumerSettings.{MaxProcessingAttempts, PrefetchCount}}`, `ConnectionStrings.RabbitMqConnection` (vem de secret nas três regiões; o bloco `RabbitMQSettings.*` foi removido do `appsettings.Prod.json` e a chave de conexão do Development, em `820666c`) |
 | Armazenamento S3 | `S3ClientSettings.{Uri, AccessKey, SecretKey, BucketName, ObjectPrefix, Timeout, UserAgent, RetryCount, RetryIntervalInSeconds, HandledEventsAllowedBeforeBreaking, DurationOfBreakInSeconds, FallbackMessage}` em `appsettings.json`; `Uri` e `BucketName` também em Homolog e Prod; chaves de acesso por secret |
 | E-mail | `MailServiceClientSettings.*` (URI, chave de API, timeout, retry, circuit breaker, fallback), `MailServiceApiSettings.{Exchange, RouteKey, VirtualHost, TemplatePath, SubjectEnvironmentDescription}` |
@@ -66,6 +67,7 @@ Arquivos em `sources`. Foram lidos os **nomes** das chaves dos `appsettings*.jso
 - ✅ `.docker/inject-docker-secrets-entrypoint.sh`: percorre `/run/secrets/*` e exporta cada secret do Docker Swarm como variável de ambiente antes de iniciar a aplicação (imprime apenas os nomes).
 - ✅ Chaves em `.jenkins-pipelines/deployment.params.yml`: `app`, `image_definition`, `integration_definition` (`health_check_endpoint: healthcheck`), `constraints_definition`, `regions` (com `cluster`, `credential_id`, `env_file`, `replicas`, `memory`, `network`, `volume`, `secrets`, `labels`, `log_max_*`, `internal_port`). Há uma região de **Staging** e arquivos de variáveis para `sandbox`, `staging` e `prod`.
 - ✅ O endpoint de saúde usado pelo deploy é `/healthcheck`.
+- ✅ (2026-12-08, `ff967e8`) Valores alterados desde `820666c` (não reproduzidos): em Homolog, `CorsOrigins`, `UrlFrontEnd` e `FrontEndURLs.{Principal, RedefinirSenha, SistemaOuvDF, SistemaSicDF, Login}` (`834c77fa`, caminhos do frontend); em Prod, `S3ClientSettings.Uri` (`e5bdb7fb`). As configurações gov.br entraram e saíram com o revert de `release/autentica-gov-br` (`b79ee6bf`).
 - ✅ (2026-10-23, `820666c`) `deployment.params.yml` passou a montar **Swarm Secrets** em Sandbox, Staging e Produção para: string de conexão do banco, `Jwt__Secret`, `SecuritySecret`, `PeoplesCheckClientSettings__ApiKey`, `MailServiceClientSettings__ApiKeyValue`, `SeiConnectionSettings__WsIdentificacaoServico`, `NEW_RELIC_LICENSE_KEY`, `ConnectionStrings__RabbitMqConnection`, `S3ClientSettings__AccessKey` e `S3ClientSettings__SecretKey` (nomes de secret por região omitidos). O secret do banco já existia (commit `7400dac`, anterior à análise).
 - ✅ O `Dockerfile` não define mais `NEW_RELIC_LICENSE_KEY` (comentário aponta o entrypoint de secrets); `launchSettings.json` também perdeu a chave; `.dockerignore` exclui `appsettings.Local.json` e `.git/`; o csproj marca `appsettings.Local.json` como `CopyToPublishDirectory=Never`.
 

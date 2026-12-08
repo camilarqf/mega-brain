@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 4901ad501a86773f40dcd36fb90470a3ba5c0c96
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-18
+updated: 2026-12-08
 sources:
   - src/OuvDF.ServicoOuvidoria/Domain/Enums
   - src/OuvDF.ServicoInformacaoCidadao/Domain/Enums
@@ -41,6 +41,7 @@ Arquivos de `Domain/Enums` dos três projetos e as entidades `SituacaoManifestac
 | `AcaoManifestacaoEnum` | siglas de ações na caixa de entrada (ex.: `DTL_MNF` detalhar, `RPT_DFN` resposta definitiva, `RPT_PRL` preliminar, `RPT_CMP` complementar, `RGT_PRV` providência, `TRM_MNF` tramitar, `PRG_PRZ` prorrogação, `CMP_MNF` complementar manifestação) |
 | `SituacaoProrrogacaoDePrazoEnum` | 1 Solicitada · 2 Deferida · 3 Indeferida |
 | `TipoRespostaEnum` | Preliminar · Definitiva · Complementar |
+| `TipoReclassificacaoEnum` | 1 Integral · 2 Seccional (desde 2026-11, `3f1d0294`; espelha `TB_TIPO_RECLASSIFICACAO`) |
 | `StatusAnaliseIAEnum` | EmConformidade · NaoConformidade · EmConformidadeRec · NaoConformidadeRec · Reprovado |
 | outros | `AtributoFormatoEnum`, `CategoriaPerfilCidadaoEnum`, `ResultadoSolicitacaoAvaliacaoEnum`, `SatisfacaoEnum`, `SexoEnum`, `AcaoParaRemoverNotificacaoEnum`, `TipoQuestaoEnum` |
 

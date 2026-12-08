@@ -6,9 +6,9 @@ system: PARTICIPA-DF
 repository: participa-df-backend
 status: confirmado
 coverage: parcial
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 tags:
   - mensageria
 sources:
@@ -19,6 +19,7 @@ sources:
   - src/OuvDF.IntegrationServices/Consumers
   - src/OuvDF.ServicoOuvidoria/Domain/EventHandlers/ManifestacaoTramitadaEventHandler.cs
   - src/OuvDF.ServicoOuvidoria/Domain/Commands/ExportarDadosDenuncia
+  - src/OuvDF.ServicoOuvidoria/Domain/Commands/ReclassificarManifestacao/Steps/CriarTramite.cs
 ---
 
 # Workflows e consumidores de eventos
@@ -29,7 +30,7 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 Servir de índice dos casos de uso orquestrados por passos (workflows) e dos eventos de mensageria consumidos. O detalhe de cada fluxo de negócio fica nos lotes 4 e 5.
 
 ## Evidências
-Registros `AddWorkFlow<…>` e `ConfigurePubSub(...).AddConsumer<…>` em `Startup.ConfigureServices`; classes dos workflows e dos consumidores em `sources`. Commit `4901ad5`; seção de consumidores atualizada até `820666c` (2026-10-23).
+Registros `AddWorkFlow<…>` e `ConfigurePubSub(...).AddConsumer<…>` em `Startup.ConfigureServices`; classes dos workflows e dos consumidores em `sources`. Commit `4901ad5`; seção de consumidores atualizada até `820666c` (2026-10-23) e `ff967e8` (2026-12-08).
 
 ## Informações confirmadas
 
@@ -58,16 +59,17 @@ Registros `AddWorkFlow<…>` e `ConfigurePubSub(...).AddConsumer<…>` em `Start
 | Fila / tópico | Consumidor (`OuvDF.IntegrationServices/Consumers`) | Efeito |
 |---|---|---|
 | `denuncia-criada` | `DenunciaCriadaConsumer` | ✅ envia `ExportarDadosDenuncia` (PDF do relatório e anexos no bucket S3) e, se houver resultado, publica `denuncia-registrada` |
-| `denuncia-aceita` | `DenunciaAceitaConsumer` | ✅ envia `RemoverBloqueioExterno` (justificativa "Denúncia aceita pela COACI (identificador processual)") e remove os objetos do prefixo `{DenunciaId}/` |
+| `denuncia-aceita` | `DenunciaAceitaConsumer` | ✅ envia `RemoverBloqueioExterno` (justificativa "Denúncia aceita no SCI (identificador da demanda)", desde `8ea9bad8`) e remove os objetos do prefixo `{DenunciaId}/` |
 | `denuncia-recusada` | `DenunciaRecusadaConsumer` | ✅ envia `RemoverBloqueioExterno` com o `MotivoRecusa` e remove os objetos do prefixo `{DenunciaId}/` |
 
 - ✅ Configuração de consumo: `RabbitMqPubSubSettings.ConsumerSettings` (`MaxProcessingAttempts`, `PrefetchCount`); health check `RabbitMQ`.
 - 🔶 `Id` da denúncia é tratado como `Id` de manifestação (`Manifestacao = new CommandID<long>(DenunciaId)`).
-- ✅ O produtor de `denuncia-criada` é o `ManifestacaoTramitadaEventHandler` (evento de domínio `ManifestacaoTramitadaEvent`).
+- ✅ O produtor de `denuncia-criada` é o `ManifestacaoTramitadaEventHandler` (evento de domínio `ManifestacaoTramitadaEvent`). Desde 2026-11 dispara para qualquer destino que saia da COACI, e o passo `CriarTramite` da reclassificação também publica os eventos de domínio (`7a76a698`); regra completa em [[01-Sistemas/PARTICIPA-DF/Backend/07-Integracoes/PARTICIPA-DF-Backend-Integracoes-Externas|Integrações externas]].
+- ✅ Em `ff967e8` não há consumidor de `denuncia-recepcionada` (tentativas `da906a53` e `649dbf53` revertidas).
 
 ```mermaid
 flowchart LR
-    T[ManifestacaoTramitadaEventHandler<br/>denúncia sai da COACI] -- denuncia-criada --> K[DenunciaCriadaConsumer]
+    T[ManifestacaoTramitadaEventHandler<br/>sai da COACI] -- denuncia-criada --> K[DenunciaCriadaConsumer]
     K --> E[ExportarDadosDenuncia]
     E --> S[(Bucket S3)]
     K -- denuncia-registrada --> X[SCI 🔶]
@@ -95,5 +97,8 @@ Detalhes do S3 e do contrato: [[01-Sistemas/PARTICIPA-DF/Backend/07-Integracoes/
 - ✅ Resolvido em 2026-10-23 (`820666c`): `DenunciaRecusadaConsumer` lido e integração registrada.
 
 ## Histórico
+### 2026-12-08: justificativa do aceite (commit `820666c`)
+- `DenunciaAceitaConsumer` usava "Denúncia aceita pela COACI ({IdentificadorProcessual})"; o produtor só disparava para destino do tipo unidade de ouvidoria.
+
 ### 2026-10-23: consumidores do commit `4901ad5`
 - `DenunciaAceitaConsumer` ficava em `OuvDF.ServicoOuvidoria/Domain/EventHandlers` e só enviava `RemoverBloqueioExterno`; `DenunciaRecusadaConsumer` constava como "não lido"; não havia `DenunciaCriadaConsumer` nem armazenamento de objetos.

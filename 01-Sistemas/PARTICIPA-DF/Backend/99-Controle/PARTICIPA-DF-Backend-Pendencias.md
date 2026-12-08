@@ -5,9 +5,9 @@ aliases:
 system: PARTICIPA-DF
 repository: participa-df-backend
 status: pendente
-analyzed_commit: 820666cb28ee23b239e5ad033034c3e8413a10ed
+analyzed_commit: ff967e8211b0ef5867f0a965e362697c19272797
 created: 2026-10-18
-updated: 2026-10-23
+updated: 2026-12-08
 ---
 
 # Pendências e pontos a confirmar
@@ -30,7 +30,7 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 - [ ] A política de CORS deveria restringir às origens de `CorsOrigins`? Hoje aplica `AllowAnyOrigin`.
 - [ ] Correspondência entre ambientes da aplicação (Development, Homolog, Prod) e do deploy (sandbox, staging, prod); origem da string de conexão do banco.
 - [ ] `ExportarPedidosCaixaEntradaWorkFlow` (PDF) está desativado de propósito? Falta `AddWorkFlow` em `Startup`.
-- [ ] `ValidateTokenFilter`, `ExceptionHandlingFilter` e `ExceptionHandlingMiddleware` estão em uso? ([[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Arquitetura|Arquitetura]])
+- [ ] `ValidateTokenFilter`, `ExceptionHandlingFilter` e `ExceptionHandlingMiddleware` estão em uso? ✅ Parcialmente resolvido em 2026-12-08 (`76698a85`): `ExceptionHandlingMiddleware` foi removido; os dois filtros continuam sem uso no código. ([[01-Sistemas/PARTICIPA-DF/Backend/01-Visao-Geral/PARTICIPA-DF-Backend-Arquitetura|Arquitetura]])
 - [ ] Os jobs de pedidos devem comparar prazos com `IApplicationDateTime` (hoje usam `DateTime.Now` nas consultas)?
 - [ ] Quem publica `denuncia-aceita` e `denuncia-recusada`? 🔶 Provavelmente o `SCI`. `DenunciaId` equivale ao id da manifestação? ✅ Sim no código (`CommandID<long>(DenunciaId)`; confirmado em 2026-10-23, `820666c`), falta confirmar no lado do SCI.
 
@@ -59,7 +59,7 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 
 ## Perguntas surgidas no lote 4
 - [ ] Qual é o valor de `PrazoManifestacaoPadrao` e a regra de negócio dos prazos (dias corridos com ajuste ao dia útil)? A janela de ±5 dias para solicitar prorrogação é regra oficial? ([[01-Sistemas/PARTICIPA-DF/Backend/04-Regras-de-Negocio/PARTICIPA-DF-Backend-Regra-Prazo-e-Prorrogacao|Regras-de-Prazo-e-Prorrogacao]])
-- [ ] Na reclassificação seccional, `assuntoEhDiferenteDoOriginal` compara igualdade: erro? ([[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Modulo-Reclassificacao-e-Invalidacao|Reclassificacao-e-Invalidacao]])
+- [x] Na reclassificação seccional, `assuntoEhDiferenteDoOriginal` compara igualdade: erro? ✅ Resolvido em 2026-12-08: era erro, corrigido em `746daf57` (merge `3a11f2af`). ([[01-Sistemas/PARTICIPA-DF/Backend/03-Modulos/PARTICIPA-DF-Backend-Modulo-Reclassificacao-e-Invalidacao|Reclassificacao-e-Invalidacao]])
 - [ ] `InvalidarManifestacao` deveria repetir as regras da ação `NVL_MNF` (operador corrente, unidade, estado)?
 - [ ] O que devolve `POST manifestacao/resumo` (anônimo)? Há dados pessoais?
 - [ ] `POST prorrogacao-prazo/indeferir` deve exigir o papel `OperadorSO` e a funcionalidade `GerenciarProrrogacoes`?
@@ -111,6 +111,14 @@ Voltar: [[01-Sistemas/PARTICIPA-DF/Backend/PARTICIPA-DF-Backend-Index|Índice do
 - [ ] Falha do S3 em `DenunciaAceitaConsumer`/`DenunciaRecusadaConsumer`: o SDK de PubSub reprocessa a mensagem (e a remoção do bloqueio roda de novo)? (débito F1)
 - [ ] Os segredos que estiveram nos arquivos versionados foram rotacionados e o histórico do git foi limpo? (A1.1)
 - [ ] Quem aplica `AplicarBloqueioExterno`? Em 2026-10-23 (`820666c`) confirmei que **nenhum código do repositório** envia esse comando; perguntar ao time se o bloqueio é ligado por outro sistema, por rota fora do repositório, ou se a funcionalidade está incompleta (sem ele, `denuncia-aceita`/`denuncia-recusada` só removem um bloqueio que não foi ligado aqui).
+
+## Perguntas surgidas na atualização de 2026-12-08 (`ff967e8`)
+- [ ] O `SCI` já lê `DataAbertura` (`denuncia-registrada`) e publica `IdentificadorDemanda` (`denuncia-aceita`)? ([[01-Sistemas/PARTICIPA-DF/Backend/07-Integracoes/PARTICIPA-DF-Backend-Integracoes-Externas|Integrações externas]])
+- [ ] O `denuncia-recepcionada` publicado pelo SCI deve ser consumido pelo Participa DF? As duas tentativas (`da906a53`, `649dbf53`) foram revertidas: por quê, e há nova versão prevista?
+- [ ] O login gov.br (`release/autentica-gov-br`) foi revertido em `b79ee6bf`: volta em outra entrega? (não documentado porque não está no `master`)
+- [ ] Como foram criadas `TB_TIPO_RECLASSIFICACAO` e a coluna `ID_TIPO_RECLASSIFICACAO`, e qual tipo as reclassificações antigas receberam? A parcial deveria ter tipo próprio? (débitos D3.1 e B8)
+- [ ] Todos os `Objeto` de `Reclassificacao` antigos são JSON com `ClassificacaoOriginal`? (débito B9)
+- [ ] O webhook do Discord que esteve no código (A1.2) foi revogado?
 
 ## Próximo passo
 Análise inicial concluída (ver [[01-Sistemas/PARTICIPA-DF/Backend/99-Controle/PARTICIPA-DF-Backend-Registro-de-Analise|Registro-de-Analise]]).
